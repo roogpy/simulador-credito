@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Crédito — Tabla de Amortización</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root{
+    --darkblue:#203764;   /* Actual / Saldo */
+    --lightblue:#9fc5e8;  /* Inputs / Budget */
+    --blue:#3d85c6;       /* Abono a Capital */
+    --gray:#666666;       /* Intereses */
+    --green:#6aa84f;       /* Output positivo */
+    --green-strong:#008000;
+    --red:#ff0000;
+    --axis:#9aa3ad;
+    --ink:#1f2933;
+    --line:#e6e9ee;
+    --bg:#f4f6f9;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Open Sans',system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);
+    padding:28px clamp(14px,3vw,40px);
+  }
+  .wrap{max-width:1280px;margin:0 auto}
+  header.hero{
+    background:var(--darkblue);color:#fff;border-radius:16px;
+    padding:26px 30px;margin-bottom:22px;
+  }
+  header.hero h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+  header.hero p{opacity:.85;margin-top:6px;font-size:14px;font-weight:400}
+
+  .panels{display:grid;grid-template-columns:1.1fr .9fr 1fr;gap:18px;margin-bottom:22px}
+  @media(max-width:920px){.panels{grid-template-columns:1fr}}
+  .panel{background:var(--card);border-radius:14px;padding:18px 20px}
+  .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;
+    font-weight:800;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+  .panel.inputs h2{color:var(--darkblue);border-color:var(--lightblue)}
+  .panel.calc h2{color:var(--gray)}
+  .panel.output h2{color:var(--green-strong);border-color:#cfe6c4}
+
+  .field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .field label{font-size:14px;font-weight:600;color:#42505f}
+  .field .control{display:flex;align-items:center;gap:6px}
+  .field input[type=number]{
+    width:120px;font-family:inherit;font-weight:700;font-size:15px;color:var(--darkblue);
+    text-align:right;border:1.5px solid var(--lightblue);border-radius:8px;padding:8px 10px;
+    background:#f3f8fd;
+  }
+  .field input[type=number]:focus{outline:none;border-color:var(--blue);background:#eaf3fb}
+  .unit{font-weight:700;color:var(--gray);font-size:14px;width:14px}
+
+  .plazo-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .plazo-presets button{
+    font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    border:1.5px solid var(--line);background:#fff;color:#5b6976;
+    border-radius:20px;padding:5px 12px;transition:.15s;
+  }
+  .plazo-presets button:hover{border-color:var(--blue);color:var(--blue)}
+  .plazo-presets button.active{background:var(--darkblue);border-color:var(--darkblue);color:#fff}
+  input[type=range]{width:100%;margin-top:12px;accent-color:var(--darkblue)}
+
+  .cur-toggle{display:flex;gap:6px;width:200px}
+  .cur-toggle button{flex:1;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+    border:1.5px solid var(--line);background:#fff;color:#5b6976;border-radius:8px;padding:7px 0;transition:.15s}
+  .cur-toggle button:hover{border-color:var(--blue);color:var(--blue)}
+  .cur-toggle button.active{background:var(--darkblue);border-color:var(--darkblue);color:#fff}
+
+  .calc-row,.out-row{display:flex;justify-content:space-between;align-items:baseline;
+    padding:11px 0;border-bottom:1px dashed var(--line)}
+  .calc-row:last-child,.out-row:last-child{border-bottom:none}
+  .calc-row .k,.out-row .k{font-size:14px;font-weight:600;color:#5b6976}
+  .calc-row .v{font-size:18px;font-weight:800;color:var(--gray)}
+  .out-row .v{font-size:20px;font-weight:800;color:var(--green-strong)}
+  .out-row.hl .v{color:var(--darkblue)}
+
+  .charts{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:22px}
+  @media(max-width:920px){.charts{grid-template-columns:1fr}}
+  .chartcard{background:var(--card);border-radius:14px;padding:20px 22px}
+  .chartcard.full{grid-column:1 / -1}
+  .chartcard h3{font-size:17px;font-weight:800;color:var(--darkblue);margin-bottom:2px}
+  .chartcard .sub{font-size:12.5px;color:var(--axis);font-weight:600;margin-bottom:14px}
+  .chartbox{position:relative;height:340px}
+  .chartbox.tall{height:360px}
+
+  .tablecard{background:var(--card);border-radius:14px;padding:20px 22px}
+  .tablecard h3{font-size:17px;font-weight:800;color:var(--darkblue);margin-bottom:14px}
+  .tablescroll{max-height:460px;overflow:auto;border-radius:10px;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{position:sticky;top:0;background:var(--darkblue);color:#fff;font-weight:700;
+    padding:11px 14px;text-align:right;white-space:nowrap}
+  thead th:first-child{text-align:center}
+  tbody td{padding:9px 14px;text-align:right;border-bottom:1px solid #eef1f5;font-variant-numeric:tabular-nums}
+  tbody td:first-child{text-align:center;font-weight:700;color:var(--gray)}
+  tbody tr:nth-child(even){background:#f8fafc}
+  tbody tr:hover{background:#eaf3fb}
+  td.cap{color:var(--blue);font-weight:600}
+  td.int{color:var(--gray)}
+  td.saldo{color:var(--darkblue);font-weight:700}
+  .foot{margin-top:18px;text-align:center;font-size:12px;color:var(--axis)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Simulador de Crédito · Tabla de Amortización</h1>
+    <p>Motor de sensibilidad — cambia tasa, plazo o monto y todo el modelo se recalcula en tiempo real.</p>
+  </header>
+
+  <!-- ====== INPUT / CÁLCULO / OUTPUT ====== -->
+  <div class="panels">
+    <div class="panel inputs">
+      <h2>Inputs</h2>
+      <div class="field">
+        <label>Moneda</label>
+        <div class="cur-toggle" id="curToggle">
+          <button data-cur="PYG" class="active">₲ PYG</button>
+          <button data-cur="USD">$ USD</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tasa">Tasa E.A.</label>
+        <div class="control"><input id="tasa" type="number" value="18" min="0" max="120" step="0.1"><span class="unit">%</span></div>
+      </div>
+      <div class="field">
+        <label for="plazo">Plazo</label>
+        <div class="control"><input id="plazo" type="number" value="72" min="1" max="480" step="1"><span class="unit">m</span></div>
+      </div>
+      <div class="plazo-presets" id="presets">
+        <button data-m="12">12</button>
+        <button data-m="36">36</button>
+        <button data-m="60">60</button>
+        <button data-m="72">72</button>
+        <button data-m="120">120</button>
+        <button data-m="240">240</button>
+      </div>
+      <input id="plazoRange" type="range" min="6" max="360" step="6" value="72">
+      <div class="field" style="margin-top:14px">
+        <label for="valor">Valor (Monto)</label>
+        <div class="control"><span class="unit" id="valorSym" style="color:var(--darkblue)">₲</span><input id="valor" type="number" value="30000000" min="1" step="100000"></div>
+      </div>
+    </div>
+
+    <div class="panel calc">
+      <h2>Cálculos</h2>
+      <div class="calc-row"><span class="k">Tasa Mensual</span><span class="v" id="o_tm">—</span></div>
+      <div class="calc-row"><span class="k">N.º de pagos</span><span class="v" id="o_n">—</span></div>
+      <div class="calc-row"><span class="k">Capital financiado</span><span class="v" id="o_cap">—</span></div>
+    </div>
+
+    <div class="panel output">
+      <h2>Output</h2>
+      <div class="out-row hl"><span class="k">Pago Mensual</span><span class="v" id="o_pago">—</span></div>
+      <div class="out-row"><span class="k">Pago Total</span><span class="v" id="o_total">—</span></div>
+      <div class="out-row"><span class="k">Pago Intereses</span><span class="v" id="o_int">—</span></div>
+      <div class="out-row"><span class="k">% Intereses</span><span class="v" id="o_pct">—</span></div>
+    </div>
+  </div>
+
+  <!-- ====== CHARTS ====== -->
+  <div class="charts">
+    <div class="chartcard">
+      <h3>Saldo del Crédito en el Tiempo</h3>
+      <div class="sub">Cómo desciende la deuda mes a mes</div>
+      <div class="chartbox tall"><canvas id="chartSaldo"></canvas></div>
+    </div>
+    <div class="chartcard">
+      <h3>Destino de tu Dinero</h3>
+      <div class="sub">Capital vs. intereses sobre el total pagado</div>
+      <div class="chartbox tall"><canvas id="chartDona"></canvas></div>
+    </div>
+    <div class="chartcard full">
+      <h3>Composición del Pago: Intereses vs. Abono a Capital</h3>
+      <div class="sub">Cada cuota es fija, pero su composición se invierte con el tiempo (punto de cruce)</div>
+      <div class="chartbox"><canvas id="chartComp"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ====== TABLA ====== -->
+  <div class="tablecard">
+    <h3>Tabla de Amortización — mes a mes</h3>
+    <div class="tablescroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Mes</th><th>Saldo Inicial</th><th>Pago</th>
+            <th>Intereses</th><th>Abono Capital</th><th>Saldo Final</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="foot">Tasa mensual efectiva = (1 + Tasa E.A.)^(1/12) − 1 · Cuota por sistema de amortización francés (cuota fija).</p>
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+Chart.defaults.font.family = "'Open Sans', sans-serif";
+Chart.defaults.color = '#5b6976';
+
+const C = {darkblue:'#203764', lightblue:'#9fc5e8', blue:'#3d85c6', gray:'#666666', green:'#6aa84f', axis:'#9aa3ad'};
+
+/* ---------- moneda ---------- */
+const CURRENCIES = {
+  PYG:{symbol:'₲', sep:' ', decimals:0, locale:'es-PY', step:100000, def:30000000},
+  USD:{symbol:'$', sep:'',  decimals:2, locale:'en-US', step:100,    def:3000}
+};
+let CUR = CURRENCIES.PYG;
+
+/* ---------- formato ---------- */
+const fmtFull = v => CUR.symbol + CUR.sep +
+  v.toLocaleString(CUR.locale,{minimumFractionDigits:CUR.decimals, maximumFractionDigits:CUR.decimals});
+function fmtAbbr(v){
+  const a=Math.abs(v), s=v<0?'-':'', sym=CUR.symbol;
+  if(a>=1e9) return s+sym+(a/1e9).toFixed(1)+'B';
+  if(a>=1e6) return s+sym+(a/1e6).toFixed(1)+'M';
+  if(a>=1e3) return s+sym+(a/1e3).toFixed(a>=1e5?0:1)+'K';
+  return s+sym+a.toFixed(0);
+}
+
+/* ---------- motor financiero ---------- */
+function buildSchedule(P, ea, n){
+  const r = Math.pow(1+ea/100, 1/12) - 1;              // tasa mensual efectiva
+  const pago = r === 0 ? P/n : P*r/(1-Math.pow(1+r,-n)); // cuota francesa
+  const rows=[]; let saldo=P;
+  for(let m=1;m<=n;m++){
+    const ini=saldo;
+    const interes = ini*r;
+    let capital = pago-interes;
+    let cuota = pago;
+    if(m===n){ capital=ini; cuota=ini+interes; } // ajuste de redondeo en la última
+    saldo = ini-capital;
+    if(saldo<0.005) saldo=0;
+    rows.push({m, ini, cuota, interes, capital, fin:saldo});
+  }
+  const totalPagado = rows.reduce((s,x)=>s+x.cuota,0);
+  const totalInteres = totalPagado - P;
+  return {r, pago, rows, totalPagado, totalInteres};
+}
+
+/* ---------- charts ---------- */
+let chSaldo, chComp, chDona;
+
+const noVertGrid = {grid:{display:false}, ticks:{color:C.axis, font:{size:12,weight:'600'}}};
+const yMoney = {
+  grid:{color:'#eef1f5'}, border:{display:false},
+  ticks:{color:C.axis, font:{size:12,weight:'600'}, padding:8, callback:v=>fmtAbbr(v)}
+};
+
+function thinLabels(n){
+  // mostrar etiqueta de dato sólo en ~8 puntos para no saturar
+  const step = Math.max(1, Math.round(n/8));
+  return i => (i===0 || i===n-1 || i%step===0);
+}
+
+function initCharts(){
+  chSaldo = new Chart(document.getElementById('chartSaldo'), {
+    type:'line',
+    data:{labels:[], datasets:[{
+      label:'Saldo', data:[], borderColor:C.darkblue, borderWidth:3,
+      backgroundColor:'rgba(159,197,232,.28)', fill:true, tension:.25,
+      pointBackgroundColor:C.darkblue, pointBorderColor:'#fff', pointBorderWidth:1.5,
+      pointRadius:3, pointHoverRadius:6
+    }]},
+    options:{
+      maintainAspectRatio:false,
+      layout:{padding:{top:26,right:14,left:6}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{title:i=>'Mes '+i[0].label, label:i=>'Saldo: '+fmtFull(i.raw)}},
+        datalabels:{
+          align:'top', offset:6, color:C.darkblue, font:{size:12,weight:'800'},
+          formatter:(v,ctx)=> ctx._show && ctx._show(ctx.dataIndex) ? fmtAbbr(v) : null
+        }
+      },
+      scales:{x:noVertGrid, y:{...yMoney, beginAtZero:true}}
+    }
+  });
+
+  chComp = new Chart(document.getElementById('chartComp'), {
+    type:'line',
+    data:{labels:[], datasets:[
+      {label:'Intereses', data:[], borderColor:C.gray, borderWidth:2.5,
+       backgroundColor:'rgba(102,102,102,.22)', fill:true, tension:.25,
+       pointBackgroundColor:C.gray, pointRadius:2.5, pointHoverRadius:5},
+      {label:'Abono a Capital', data:[], borderColor:C.blue, borderWidth:2.5,
+       backgroundColor:'rgba(61,133,198,.22)', fill:true, tension:.25,
+       pointBackgroundColor:C.blue, pointRadius:2.5, pointHoverRadius:5}
+    ]},
+    options:{
+      maintainAspectRatio:false,
+      layout:{padding:{top:18,right:14,left:6}},
+      interaction:{mode:'index', intersect:false},
+      plugins:{
+        legend:{position:'top', align:'end', labels:{boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'circle',font:{size:13,weight:'700'},color:'#42505f'}},
+        tooltip:{callbacks:{title:i=>'Mes '+i[0].label, label:i=>i.dataset.label+': '+fmtFull(i.raw)}},
+        datalabels:{display:false}
+      },
+      scales:{x:noVertGrid, y:{...yMoney, beginAtZero:true}}
+    }
+  });
+
+  chDona = new Chart(document.getElementById('chartDona'), {
+    type:'doughnut',
+    data:{labels:['Capital','Intereses'], datasets:[{
+      data:[1,0], backgroundColor:[C.darkblue, C.lightblue],
+      borderColor:'#fff', borderWidth:3, hoverOffset:6
+    }]},
+    options:{
+      maintainAspectRatio:false, cutout:'66%', layout:{padding:10},
+      plugins:{
+        legend:{position:'bottom', labels:{boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'circle',font:{size:13,weight:'700'},padding:16,color:'#42505f'}},
+        tooltip:{callbacks:{label:i=>i.label+': '+fmtFull(i.raw)}},
+        datalabels:{
+          color:ctx=>ctx.dataIndex===0?'#fff':C.darkblue, font:{size:15,weight:'800'},
+          formatter:(v,ctx)=>{const t=ctx.dataset.data.reduce((a,b)=>a+b,0); return (100*v/t).toFixed(1)+'%';}
+        }
+      }
+    }
+  });
+  // texto central de la dona
+  Chart.register({
+    id:'donutCenter',
+    afterDraw(chart){
+      if(chart.canvas.id!=='chartDona') return;
+      const {ctx,chartArea:{left,right,top,bottom}}=chart;
+      const x=(left+right)/2, y=(top+bottom)/2 - 6;
+      ctx.save();
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle=C.axis; ctx.font='700 12px Open Sans';
+      ctx.fillText('% INTERESES', x, y-16);
+      ctx.fillStyle=C.darkblue; ctx.font='800 30px Open Sans';
+      ctx.fillText(chart.$pct||'—', x, y+10);
+      ctx.restore();
+    }
+  });
+}
+
+/* ---------- render ---------- */
+function render(){
+  const P = Math.max(1, +document.getElementById('valor').value||0);
+  const ea = Math.max(0, +document.getElementById('tasa').value||0);
+  const n = Math.max(1, Math.round(+document.getElementById('plazo').value||1));
+
+  const {r, pago, rows, totalPagado, totalInteres} = buildSchedule(P, ea, n);
+
+  // KPIs
+  document.getElementById('o_tm').textContent  = (r*100).toFixed(2)+'%';
+  document.getElementById('o_n').textContent   = n;
+  document.getElementById('o_cap').textContent = fmtFull(P);
+  document.getElementById('o_pago').textContent  = fmtFull(pago);
+  document.getElementById('o_total').textContent = fmtFull(totalPagado);
+  document.getElementById('o_int').textContent   = fmtFull(totalInteres);
+  document.getElementById('o_pct').textContent   = (100*totalInteres/totalPagado).toFixed(1)+'%';
+
+  const labels = rows.map(x=>x.m);
+  const show = thinLabels(n);
+
+  chSaldo.data.labels = labels;
+  chSaldo.data.datasets[0].data = rows.map(x=>x.fin);
+  chSaldo.options.plugins.datalabels.formatter = (v,ctx)=> show(ctx.dataIndex)? fmtAbbr(v): null;
+  chSaldo.update();
+
+  chComp.data.labels = labels;
+  chComp.data.datasets[0].data = rows.map(x=>x.interes);
+  chComp.data.datasets[1].data = rows.map(x=>x.capital);
+  chComp.update();
+
+  chDona.data.datasets[0].data = [P, totalInteres];
+  chDona.$pct = (100*totalInteres/totalPagado).toFixed(1)+'%';
+  chDona.update();
+
+  // tabla
+  const tb = document.getElementById('tbody');
+  tb.innerHTML = rows.map(x=>`<tr>
+    <td>${x.m}</td>
+    <td>${fmtFull(x.ini)}</td>
+    <td>${fmtFull(x.cuota)}</td>
+    <td class="int">${fmtFull(x.interes)}</td>
+    <td class="cap">${fmtFull(x.capital)}</td>
+    <td class="saldo">${fmtFull(x.fin)}</td>
+  </tr>`).join('');
+}
+
+/* ---------- listeners ---------- */
+function syncPresets(n){
+  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('active', +b.dataset.m===n));
+}
+function onInput(){
+  const n = Math.round(+document.getElementById('plazo').value||1);
+  document.getElementById('plazoRange').value = Math.min(360, Math.max(6, n));
+  syncPresets(n);
+  render();
+}
+['tasa','plazo','valor'].forEach(id=>document.getElementById(id).addEventListener('input', onInput));
+document.getElementById('plazoRange').addEventListener('input', e=>{
+  document.getElementById('plazo').value = e.target.value; onInput();
+});
+document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click', ()=>{
+  document.getElementById('plazo').value = b.dataset.m; onInput();
+}));
+
+function setCurrency(code){
+  CUR = CURRENCIES[code];
+  document.querySelectorAll('#curToggle button').forEach(b=>b.classList.toggle('active', b.dataset.cur===code));
+  document.getElementById('valorSym').textContent = CUR.symbol;
+  const v = document.getElementById('valor');
+  v.step = CUR.step;
+  v.value = CUR.def;          // monto por defecto de la moneda (PYG y USD no son convertibles 1:1)
+  onInput();
+}
+document.querySelectorAll('#curToggle button').forEach(b=>b.addEventListener('click', ()=>setCurrency(b.dataset.cur)));
+
+initCharts();
+onInput();
+</script>
+</body>
+</html>
