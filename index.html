@@ -6,7 +6,7 @@
 <title>Simulador de Crédito — Tabla de Amortización</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <style>
@@ -35,14 +35,14 @@
     background:var(--darkblue);color:#fff;border-radius:16px;
     padding:26px 30px;margin-bottom:22px;
   }
-  header.hero h1{font-size:26px;font-weight:800;letter-spacing:-.3px}
+  header.hero h1{font-size:26px;font-weight:600;letter-spacing:-.3px}
   header.hero p{opacity:.85;margin-top:6px;font-size:14px;font-weight:400}
 
   .panels{display:grid;grid-template-columns:1.1fr .9fr 1fr;gap:18px;margin-bottom:22px}
   @media(max-width:920px){.panels{grid-template-columns:1fr}}
   .panel{background:var(--card);border-radius:14px;padding:18px 20px}
   .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;
-    font-weight:800;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+    font-weight:600;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
   .panel.inputs h2{color:var(--darkblue);border-color:var(--lightblue)}
   .panel.calc h2{color:var(--gray)}
   .panel.output h2{color:var(--green-strong);border-color:#cfe6c4}
@@ -50,17 +50,17 @@
   .field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
   .field label{font-size:14px;font-weight:600;color:#42505f}
   .field .control{display:flex;align-items:center;gap:6px}
-  .field input[type=number]{
-    width:120px;font-family:inherit;font-weight:700;font-size:15px;color:var(--darkblue);
+  .field input{
+    width:140px;font-family:inherit;font-weight:500;font-size:15px;color:var(--darkblue);
     text-align:right;border:1.5px solid var(--lightblue);border-radius:8px;padding:8px 10px;
     background:#f3f8fd;
   }
-  .field input[type=number]:focus{outline:none;border-color:var(--blue);background:#eaf3fb}
-  .unit{font-weight:700;color:var(--gray);font-size:14px;width:14px}
+  .field input:focus{outline:none;border-color:var(--blue);background:#eaf3fb}
+  .unit{font-weight:500;color:var(--gray);font-size:14px;width:14px}
 
   .plazo-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
   .plazo-presets button{
-    font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;
     border:1.5px solid var(--line);background:#fff;color:#5b6976;
     border-radius:20px;padding:5px 12px;transition:.15s;
   }
@@ -69,54 +69,54 @@
   input[type=range]{width:100%;margin-top:12px;accent-color:var(--darkblue)}
 
   .cur-toggle{display:flex;gap:6px;width:200px}
-  .cur-toggle button{flex:1;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  .cur-toggle button{flex:1;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;
     border:1.5px solid var(--line);background:#fff;color:#5b6976;border-radius:8px;padding:7px 0;transition:.15s}
   .cur-toggle button:hover{border-color:var(--blue);color:var(--blue)}
   .cur-toggle button.active{background:var(--darkblue);border-color:var(--darkblue);color:#fff}
 
   .mode-toggle{display:flex;gap:5px;width:100%;margin-bottom:18px;background:#eef2f7;padding:5px;border-radius:11px}
-  .mode-toggle button{flex:1;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+  .mode-toggle button{flex:1;font-family:inherit;font-size:13.5px;font-weight:500;cursor:pointer;
     border:none;background:transparent;color:#5b6976;border-radius:8px;padding:10px 0;transition:.15s}
   .mode-toggle button:hover{color:var(--darkblue)}
   .mode-toggle button.active{background:#fff;color:var(--darkblue);box-shadow:0 1px 4px rgba(32,55,100,.15)}
   body[data-mode="cuota"] .only-tasa{display:none!important}
   body[data-mode="tasa"] .only-cuota{display:none!important}
-  .out-row.result .k{color:var(--darkblue);font-weight:800}
+  .out-row.result .k{color:var(--darkblue);font-weight:600}
   .out-row.result .v{font-size:27px;color:var(--darkblue)}
-  .warn{margin-top:12px;font-size:12.5px;color:var(--red);font-weight:700;line-height:1.4;display:none}
+  .warn{margin-top:12px;font-size:12.5px;color:var(--red);font-weight:500;line-height:1.4;display:none}
   body.has-warn .warn{display:block}
 
   .calc-row,.out-row{display:flex;justify-content:space-between;align-items:baseline;
     padding:11px 0;border-bottom:1px dashed var(--line)}
   .calc-row:last-child,.out-row:last-child{border-bottom:none}
   .calc-row .k,.out-row .k{font-size:14px;font-weight:600;color:#5b6976}
-  .calc-row .v{font-size:18px;font-weight:800;color:var(--gray)}
-  .out-row .v{font-size:20px;font-weight:800;color:var(--green-strong)}
+  .calc-row .v{font-size:18px;font-weight:600;color:var(--gray)}
+  .out-row .v{font-size:20px;font-weight:600;color:var(--green-strong)}
   .out-row.hl .v{color:var(--darkblue)}
 
   .charts{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:22px}
   @media(max-width:920px){.charts{grid-template-columns:1fr}}
   .chartcard{background:var(--card);border-radius:14px;padding:20px 22px}
   .chartcard.full{grid-column:1 / -1}
-  .chartcard h3{font-size:17px;font-weight:800;color:var(--darkblue);margin-bottom:2px}
+  .chartcard h3{font-size:17px;font-weight:600;color:var(--darkblue);margin-bottom:2px}
   .chartcard .sub{font-size:12.5px;color:var(--axis);font-weight:600;margin-bottom:14px}
   .chartbox{position:relative;height:340px}
   .chartbox.tall{height:360px}
 
   .tablecard{background:var(--card);border-radius:14px;padding:20px 22px}
-  .tablecard h3{font-size:17px;font-weight:800;color:var(--darkblue);margin-bottom:14px}
+  .tablecard h3{font-size:17px;font-weight:600;color:var(--darkblue);margin-bottom:14px}
   .tablescroll{max-height:460px;overflow:auto;border-radius:10px;border:1px solid var(--line)}
   table{width:100%;border-collapse:collapse;font-size:13.5px}
-  thead th{position:sticky;top:0;background:var(--darkblue);color:#fff;font-weight:700;
+  thead th{position:sticky;top:0;background:var(--darkblue);color:#fff;font-weight:500;
     padding:11px 14px;text-align:right;white-space:nowrap}
   thead th:first-child{text-align:center}
   tbody td{padding:9px 14px;text-align:right;border-bottom:1px solid #eef1f5;font-variant-numeric:tabular-nums}
-  tbody td:first-child{text-align:center;font-weight:700;color:var(--gray)}
+  tbody td:first-child{text-align:center;font-weight:500;color:var(--gray)}
   tbody tr:nth-child(even){background:#f8fafc}
   tbody tr:hover{background:#eaf3fb}
   td.cap{color:var(--blue);font-weight:600}
   td.int{color:var(--gray)}
-  td.saldo{color:var(--darkblue);font-weight:700}
+  td.saldo{color:var(--darkblue);font-weight:500}
   .foot{margin-top:18px;text-align:center;font-size:12px;color:var(--axis)}
 </style>
 </head>
@@ -149,7 +149,7 @@
       </div>
       <div class="field only-tasa">
         <label for="cuota">Cuota mensual</label>
-        <div class="control"><span class="unit" id="cuotaSym" style="color:var(--darkblue)">₲</span><input id="cuota" type="number" value="661807" min="1" step="10000"></div>
+        <div class="control"><span class="unit" id="cuotaSym" style="color:var(--darkblue)">₲</span><input id="cuota" type="text" inputmode="decimal" value="661807"></div>
       </div>
       <div class="field">
         <label for="plazo">Plazo</label>
@@ -166,7 +166,7 @@
       <input id="plazoRange" type="range" min="6" max="360" step="6" value="72">
       <div class="field" style="margin-top:14px">
         <label for="valor">Valor (Monto)</label>
-        <div class="control"><span class="unit" id="valorSym" style="color:var(--darkblue)">₲</span><input id="valor" type="number" value="30000000" min="1" step="100000"></div>
+        <div class="control"><span class="unit" id="valorSym" style="color:var(--darkblue)">₲</span><input id="valor" type="text" inputmode="decimal" value="30000000"></div>
       </div>
     </div>
 
@@ -243,6 +243,41 @@ let CUR = CURRENCIES.PYG;
 /* ---------- formato ---------- */
 const fmtFull = v => CUR.symbol + CUR.sep +
   v.toLocaleString(CUR.locale,{minimumFractionDigits:CUR.decimals, maximumFractionDigits:CUR.decimals});
+
+/* campos de monto: parseo tolerante y formateo con separador de miles */
+function parseMoney(str){
+  str = String(str);
+  if(CUR.decimals===0) { const d = str.replace(/[^\d]/g,''); return d ? parseInt(d,10) : 0; }
+  const c = str.replace(/,/g,'').replace(/[^\d.]/g,'');
+  return c ? parseFloat(c) : 0;
+}
+function setMoneyField(id, num){
+  document.getElementById(id).value =
+    num.toLocaleString(CUR.locale,{minimumFractionDigits:0, maximumFractionDigits:CUR.decimals});
+}
+function reformatMoney(el){
+  const v = el.value;
+  if(CUR.decimals>0){
+    const s = v.replace(/,/g,''); const dot = s.indexOf('.');
+    let ip, dp=null;
+    if(dot>=0){ ip=s.slice(0,dot).replace(/\D/g,''); dp=s.slice(dot+1).replace(/\D/g,'').slice(0,CUR.decimals); }
+    else ip=s.replace(/\D/g,'');
+    ip = ip.replace(/^0+(?=\d)/,'');
+    const g = ip ? Number(ip).toLocaleString(CUR.locale) : '';
+    el.value = dp!==null ? (g||'0')+'.'+dp : g;
+  } else {
+    const ip = v.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+    el.value = ip ? Number(ip).toLocaleString(CUR.locale) : '';
+  }
+}
+function handleMoneyInput(e){
+  const el = e.target;
+  const fromRight = el.value.length - (el.selectionStart ?? el.value.length);
+  reformatMoney(el);
+  const pos = Math.max(0, el.value.length - fromRight);
+  try{ el.setSelectionRange(pos,pos); }catch(_){}
+  onInput();
+}
 function fmtAbbr(v){
   const a=Math.abs(v), s=v<0?'-':'', sym=CUR.symbol;
   if(a>=1e9) return s+sym+(a/1e9).toFixed(1)+'B';
@@ -313,7 +348,7 @@ function initCharts(){
         legend:{display:false},
         tooltip:{callbacks:{title:i=>'Mes '+i[0].label, label:i=>'Saldo: '+fmtFull(i.raw)}},
         datalabels:{
-          align:'top', offset:6, color:C.darkblue, font:{size:12,weight:'800'},
+          align:'top', offset:6, color:C.darkblue, font:{size:12,weight:'600'},
           formatter:(v,ctx)=> ctx._show && ctx._show(ctx.dataIndex) ? fmtAbbr(v) : null
         }
       },
@@ -336,7 +371,7 @@ function initCharts(){
       layout:{padding:{top:18,right:14,left:6}},
       interaction:{mode:'index', intersect:false},
       plugins:{
-        legend:{position:'top', align:'end', labels:{boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'circle',font:{size:13,weight:'700'},color:'#42505f'}},
+        legend:{position:'top', align:'end', labels:{boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'circle',font:{size:13,weight:'500'},color:'#42505f'}},
         tooltip:{callbacks:{title:i=>'Mes '+i[0].label, label:i=>i.dataset.label+': '+fmtFull(i.raw)}},
         datalabels:{display:false}
       },
@@ -353,10 +388,10 @@ function initCharts(){
     options:{
       maintainAspectRatio:false, cutout:'66%', layout:{padding:10},
       plugins:{
-        legend:{position:'bottom', labels:{boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'circle',font:{size:13,weight:'700'},padding:16,color:'#42505f'}},
+        legend:{position:'bottom', labels:{boxWidth:12,boxHeight:12,usePointStyle:true,pointStyle:'circle',font:{size:13,weight:'500'},padding:16,color:'#42505f'}},
         tooltip:{callbacks:{label:i=>i.label+': '+fmtFull(i.raw)}},
         datalabels:{
-          color:ctx=>ctx.dataIndex===0?'#fff':C.darkblue, font:{size:15,weight:'800'},
+          color:ctx=>ctx.dataIndex===0?'#fff':C.darkblue, font:{size:15,weight:'600'},
           formatter:(v,ctx)=>{const t=ctx.dataset.data.reduce((a,b)=>a+b,0); return (100*v/t).toFixed(1)+'%';}
         }
       }
@@ -371,9 +406,9 @@ function initCharts(){
       const x=(left+right)/2, y=(top+bottom)/2 - 6;
       ctx.save();
       ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillStyle=C.axis; ctx.font='700 12px Open Sans';
+      ctx.fillStyle=C.axis; ctx.font='600 12px Open Sans';
       ctx.fillText('% INTERESES', x, y-16);
-      ctx.fillStyle=C.darkblue; ctx.font='800 30px Open Sans';
+      ctx.fillStyle=C.darkblue; ctx.font='600 28px Open Sans';
       ctx.fillText(chart.$pct||'—', x, y+10);
       ctx.restore();
     }
@@ -384,12 +419,12 @@ function initCharts(){
 let lastPago = 0;
 function render(){
   const mode = document.body.dataset.mode || 'cuota';
-  const P = Math.max(1, +document.getElementById('valor').value||0);
+  const P = Math.max(1, parseMoney(document.getElementById('valor').value)||0);
   const n = Math.max(1, Math.round(+document.getElementById('plazo').value||1));
 
   let r, invalid=false;
   if(mode==='tasa'){                                   // ingreso cuota → despejo tasa
-    const cuota = Math.max(0, +document.getElementById('cuota').value||0);
+    const cuota = Math.max(0, parseMoney(document.getElementById('cuota').value)||0);
     r = solveRate(P, cuota, n);
     if(r===null){ invalid=true; r=0; }
   }else{                                               // ingreso tasa → calculo cuota
@@ -451,7 +486,8 @@ function onInput(){
   syncPresets(n);
   render();
 }
-['tasa','plazo','valor','cuota'].forEach(id=>document.getElementById(id).addEventListener('input', onInput));
+['tasa','plazo'].forEach(id=>document.getElementById(id).addEventListener('input', onInput));
+['valor','cuota'].forEach(id=>document.getElementById(id).addEventListener('input', handleMoneyInput));
 document.getElementById('plazoRange').addEventListener('input', e=>{
   document.getElementById('plazo').value = e.target.value; onInput();
 });
@@ -465,15 +501,11 @@ function setCurrency(code){
   document.getElementById('valorSym').textContent = CUR.symbol;
   document.getElementById('cuotaSym').textContent = CUR.symbol;
   const n = Math.max(1, Math.round(+document.getElementById('plazo').value||1));
-  const v = document.getElementById('valor');
-  v.step = CUR.step; v.value = CUR.def;   // monto por defecto (PYG y USD no son convertibles 1:1)
+  setMoneyField('valor', CUR.def);        // monto por defecto (PYG y USD no son convertibles 1:1)
   // cuota por defecto coherente con el escenario base (monto def + tasa del campo)
   const eaField = Math.max(0, +document.getElementById('tasa').value||0);
   const rField = Math.pow(1+eaField/100, 1/12) - 1;
-  const defCuota = pagoDe(CUR.def, rField, n);
-  const c = document.getElementById('cuota');
-  c.step = Math.max(1, Math.round(CUR.step/10));
-  c.value = CUR.decimals ? defCuota.toFixed(2) : Math.round(defCuota);
+  setMoneyField('cuota', pagoDe(CUR.def, rField, n));
   onInput();
 }
 document.querySelectorAll('#curToggle button').forEach(b=>b.addEventListener('click', ()=>setCurrency(b.dataset.cur)));
@@ -481,15 +513,14 @@ document.querySelectorAll('#curToggle button').forEach(b=>b.addEventListener('cl
 function setMode(mode){
   document.body.dataset.mode = mode;
   document.querySelectorAll('#modeToggle button').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
-  if(mode==='tasa'){          // arranca con la cuota del escenario actual para no perder contexto
-    const c = document.getElementById('cuota');
-    c.value = CUR.decimals ? lastPago.toFixed(2) : Math.round(lastPago);
-  }
+  if(mode==='tasa') setMoneyField('cuota', lastPago); // arranca con la cuota del escenario actual
   render();
 }
 document.querySelectorAll('#modeToggle button').forEach(b=>b.addEventListener('click', ()=>setMode(b.dataset.mode)));
 
 initCharts();
+setMoneyField('valor', parseMoney(document.getElementById('valor').value));
+setMoneyField('cuota', parseMoney(document.getElementById('cuota').value));
 onInput();
 </script>
 </body>
